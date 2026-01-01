@@ -1,8 +1,11 @@
 import express from "express"
+export const userRouter = express.Router();
 import zod from "zod"
 import jwt from "jsonwebtoken"
-import JWT_SECRET from "../config"
-import authMiddleware from "../middleware"
+import {JWT_SECRET} from "../config.js"
+import {authMiddleware} from "../middleware.js"
+import {User} from "../db.js"
+import {Account} from "../db.js"
 
 const signupSchema = zod.object({
     username: zod.string(),
@@ -11,53 +14,57 @@ const signupSchema = zod.object({
     lastName: zod.string()
 })
 
-const router = express.Router();
 
-router.post("/signup",async (req,res)=>{
+userRouter.post("/signup", async (req, res) => {
     const body = req.body;
-    const {success} = signupSchema.safeParse(req.body);
 
+    const { success } = signupSchema.safeParse(body);
     if (!success) {
-        return res.json({
-            message: "Email already taken / Incorrect inputs"
-        })
+        return res.status(400).json({
+            message: "Invalid inputs"
+        });
     }
 
-    const user = User.findOne({
+    const user = await User.findOne({
         username: body.username
-    })
+    });
 
-    if (user._id){
-        return res.json({
-            message: "Email already taken / Incorrect inputs"
-        })
+    if (user) {
+        return res.status(409).json({
+            message: "Email already taken"
+        });
     }
 
-    const dbUser = await User.create(body);
+    const dbUser = await User.create({
+        username: req.body.username,
+        password: req.body.password,
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+    });
 
-    const token = jwt.sign({
-        userId : dbUser._id
-    },JWT_SECRET)
+    const token = jwt.sign(
+        { userId: dbUser._id },
+        JWT_SECRET
+    );
+
+    await Account.create({
+        userId: dbUser._id,
+        balance: 1 + Math.random() * 10000
+    });
 
     res.json({
         message: "User created successfully",
-        token: token
-    })
+        token
+    });
+});
 
-
-    await Account.create({
-        userId,
-        balance : 1 + Math.random()*10000
-    })
-    
-})
 
 const signinBody = zod.object({
     username: zod.string().email(),
 	password: zod.string()
 })
 
-router.post("/signin", async (req,res)=>{
+userRouter.post("/signin", async (req,res)=>{
     const {success} = signinBody.safeParse(req.body);
 
     if (!success) {
@@ -73,7 +80,7 @@ router.post("/signin", async (req,res)=>{
 
     if (user) {
         const token = jwt.sign({
-            userId:user._id
+            userId : user._id
         },JWT_SECRET)
 
         res.json({
@@ -93,7 +100,7 @@ const updateBody = zod.object({
     lastName: zod.string().optional(),
 })
 
-router.put("/", authMiddleware, async (req, res) => {
+userRouter.put("/", authMiddleware, async (req, res) => {
     const { success } = updateBody.safeParse(req.body)
     if (!success) {
         res.status(411).json({
@@ -108,7 +115,7 @@ router.put("/", authMiddleware, async (req, res) => {
     })
 })
 
-router.get("/bulk", async (req, res) => {
+userRouter.get("/bulk", async (req, res) => {
     const filter = req.query.filter || "";
 
     const users = await User.find({
@@ -133,5 +140,3 @@ router.get("/bulk", async (req, res) => {
     })
 })
 
-
-module.exports = router;

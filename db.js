@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-mongoose.connect("mongodb+srv://prabhanshuop:X0ZVCoVdF3X1Doob@cluster0.ho3qpjr.mongodb.net/")
+mongoose.connect("mongodb+srv://prabhanshuop:X0ZVCoVdF3X1Doob@cluster0.ho3qpjr.mongodb.net/Paytm")
 
 const userSchema = new mongoose.Schema({
     username: String,
@@ -11,7 +11,7 @@ const userSchema = new mongoose.Schema({
 
 const accountSchema = new mongoose.Schema({
     userId: {
-        type: mongoose.Schema.Types.ObjectId, // Reference to User model
+        type: mongoose.Schema.Types.ObjectId, 
         ref: 'User',
         required: true
     },
@@ -21,11 +21,7 @@ const accountSchema = new mongoose.Schema({
     }
 });
 
-const Account = mongoose.model('Account', accountSchema);
+export const Account = mongoose.model('Account', accountSchema);
 
-const User = mongoose.model("User",userSchema);
+export const User = mongoose.model("User",userSchema);
 
-module.exports = {
-    User,
-    Account
-}

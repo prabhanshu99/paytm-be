@@ -1,1 +1,1 @@
-JWT_SECRET="zxcvbnm,"
+export const JWT_SECRET = "your-jwt-secret";

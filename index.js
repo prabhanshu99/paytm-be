@@ -6,7 +6,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-import mainRouter from "./routes/index"
+import {mainRouter} from "./routes/index.js"
 
 app.use("/api/v1",mainRouter);
 

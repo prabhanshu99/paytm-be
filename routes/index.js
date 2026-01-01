@@ -1,8 +1,8 @@
 import express from "express"
-import userRouter from "./userRouter"
+import {userRouter} from "./userRouter.js"
+import {accountRouter} from "./account.js"
 
-const router = express.Router();
+export const mainRouter = express.Router();
 
-router.use("/user",userRouter);
-
-module.exports = router;
+mainRouter.use("/user",userRouter);
+mainRouter.use("/account", accountRouter);
